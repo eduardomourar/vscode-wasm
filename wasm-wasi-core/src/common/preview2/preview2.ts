@@ -9,7 +9,10 @@ import type { BrowserFilesystemConfig } from '@bytecodealliance/preview2-shim/fi
 export type CoreModuleLoader = (path: string) => WebAssembly.Module | Promise<WebAssembly.Module>;
 
 export type Preview2CliConfig = Omit<BrowserCliConfig, 'stdin' | 'stdout' | 'stderr'> & {
-	stdin: { blockingRead(len: bigint): Uint8Array | Promise<Uint8Array> };
+	// Synchronous only: `--instantiation async` lets the host build imports itself, but it
+	// does not enable import suspension, so generated wasi:cli/stdin calls still expect
+	// bytes back immediately, not a Promise.
+	stdin: { blockingRead(len: bigint): Uint8Array };
 	stdout: OutputStreamHandler;
 	stderr: OutputStreamHandler;
 };
